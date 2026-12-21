@@ -7,7 +7,7 @@ try:
     camcor_init((2, 2, 2), np.zeros((3, 2, 2), np.float32))
 except NotImplementedError:
     pytest.skip(
-        "libcudaDecon has no camcor (cudadecon <0.7.1)", allow_module_level=True
+        "libcudaDecon has no camcor (cudadecon <0.8.0)", allow_module_level=True
     )
 
 
