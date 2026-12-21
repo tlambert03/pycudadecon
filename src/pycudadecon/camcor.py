@@ -21,7 +21,14 @@ def camcor_init(rawdata_shape: tuple[int, int, int], camparams: np.ndarray) -> N
     nz, ny, nx = rawdata_shape
     if not np.issubdtype(camparams.dtype, np.float32):
         camparams = camparams.astype(np.float32)
-    lib.camcor_interface_init(nx, ny, nz, camparams)
+    camparams = np.ascontiguousarray(camparams)
+    if camparams.shape != (3, ny, nx):
+        raise ValueError(
+            f"camparams must have shape (3, ny, nx) = {(3, ny, nx)}, "
+            f"got {camparams.shape}"
+        )
+    if not lib.camcor_interface_init(nx, ny, nz, camparams):
+        raise RuntimeError("camcor_interface_init failed (see stderr for details)")
 
 
 def camcor(imstack: np.ndarray) -> np.ndarray:
@@ -30,5 +37,10 @@ def camcor(imstack: np.ndarray) -> np.ndarray:
         imstack = imstack.astype(np.uint16)
     nz, ny, nx = imstack.shape
     result = np.empty_like(imstack)
-    lib.camcor_interface(imstack, nx, ny, nz, result)
+    imstack = np.ascontiguousarray(imstack)
+    if not lib.camcor_interface(imstack, nx, ny, nz, result):
+        raise RuntimeError(
+            "camcor_interface failed; was camcor_init called with this stack's "
+            "shape? (see stderr for details)"
+        )
     return result
